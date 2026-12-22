@@ -2,65 +2,115 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Entreprise familiale unique
-    function familyEnterpriseId() {
-      return 'ka_farm';
+
+    function membre() {
+      return get(/databases/$(database)/documents/membres_famille/$(request.auth.uid)).data;
     }
 
-    function isAuthenticated() {
-      return request.auth != null;
-    }
-
-    // Vérifie que l'utilisateur est bien un membre actif de la famille
     function isFamilyMember() {
-      return isAuthenticated()
+      return request.auth != null
         && exists(/databases/$(database)/documents/membres_famille/$(request.auth.uid))
-        && get(/databases/$(database)/documents/membres_famille/$(request.auth.uid)).data.actif == true;
+        && membre().actif == true;
     }
 
-    function isInFamilyEnterprise(enterpriseId) {
-      return enterpriseId == familyEnterpriseId()
-        && request.auth.token.enterpriseId == familyEnterpriseId();
+    function estDeLaFamille() {
+      return isFamilyMember() && request.auth.token.enterpriseId == 'ka_farm';
     }
 
     function hasRole(role) {
-      return isAuthenticated()
-        && request.auth.token.role == role;
+      return request.auth != null && request.auth.token.role == role;
     }
 
     function isAdmin() {
-      return isFamilyMember()
-        && (hasRole('admin') || hasRole('super_admin'));
+      return isFamilyMember() && (hasRole('admin') || hasRole('super_admin'));
     }
 
+    function peutGererFinances() {
+      return hasRole('admin') || hasRole('super_admin') || hasRole('Bureau');
+    }
 
+    function peutEcrire(nom) {
+      return peutGererFinances()
+        || (hasRole('Terrain') && !(nom in ['finances', 'crop_profits']));
+    }
 
-    // Liste des membres de la famille
+    function peutVendre() {
+      return isAdmin() || membre().get('peutVendre', false) == true;
+    }
+
+    function produit(id) {
+      return get(/databases/$(database)/documents/produits/$(id)).data;
+    }
+
+    function venteValide(v, saleId) {
+      return v.keys().hasOnly(['saleId', 'idempotencyKey', 'vendeurUid', 'produit',
+            'unite', 'quantite', 'prixCatalogue', 'prixVendu', 'total', 'motif',
+            'paiement', 'acheteur', 'date', 'statut'])
+        && v.get('saleId', saleId) == saleId
+        && v.get('idempotencyKey', saleId) == saleId
+        && v.vendeurUid == request.auth.uid
+        && v.statut == 'a_confirmer'
+        && v.date is string
+        && v.quantite is number && v.quantite > 0
+        && v.prixVendu is number && v.prixVendu > 0
+        && v.total == v.quantite * v.prixVendu
+        && produit(v.produit).actif == true
+        && v.unite == produit(v.produit).unite
+        && v.prixCatalogue == produit(v.produit).prix
+        && (v.prixVendu == v.prixCatalogue
+            || (v.get('motif', '') is string && v.get('motif', '').size() > 0))
+        && v.paiement in ['especes', 'wave', 'orange_money', 'credit']
+        && (v.paiement != 'credit'
+            || (produit(v.produit).creditAutorise == true
+                && v.get('acheteur', '') is string
+                && v.get('acheteur', '').size() > 0));
+    }
+
     match /membres_famille/{userId} {
       allow read: if isFamilyMember() && (request.auth.uid == userId || isAdmin());
       allow write: if isAdmin();
     }
 
-    // Ancienne collection users (lecture seule pour son propre profil)
     match /users/{userId} {
       allow read: if isFamilyMember() && request.auth.uid == userId;
       allow write: if false;
     }
 
-    // Données partagées de l'exploitation familiale (ka_farm)
-    match /app_data/{enterpriseId}/{collection=**} {
-      allow read: if isFamilyMember() && isInFamilyEnterprise(enterpriseId);
-
-      // Écriture autorisée aux membres actifs (Admin, Bureau, Terrain)
-      allow create, update: if isFamilyMember()
-        && isInFamilyEnterprise(enterpriseId)
-        && (hasRole('admin') || hasRole('super_admin') || hasRole('Bureau') || hasRole('Terrain'));
-
-      // Suppression réservée à l'Admin
-      allow delete: if isAdmin() && isInFamilyEnterprise(enterpriseId);
+    match /app_data/{enterpriseId} {
+      allow read: if estDeLaFamille() && enterpriseId == 'ka_farm';
+      allow create, update: if estDeLaFamille() && enterpriseId == 'ka_farm'
+        && peutGererFinances();
+      allow delete: if isAdmin() && estDeLaFamille() && enterpriseId == 'ka_farm';
     }
 
-    // Tout le reste est bloqué par défaut
+    match /app_data/{enterpriseId}/{nom}/{document=**} {
+      allow read: if estDeLaFamille() && enterpriseId == 'ka_farm';
+      allow create, update: if estDeLaFamille() && enterpriseId == 'ka_farm'
+        && peutEcrire(nom);
+      allow delete: if isAdmin() && estDeLaFamille() && enterpriseId == 'ka_farm';
+    }
+
+    match /produits/{produitId} {
+      allow read: if estDeLaFamille();
+      allow write: if isAdmin() && estDeLaFamille();
+    }
+
+    match /sales/{saleId} {
+      allow read: if estDeLaFamille();
+      allow create: if estDeLaFamille() && peutVendre()
+        && venteValide(request.resource.data, saleId);
+      allow update: if isAdmin() && estDeLaFamille()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['statut', 'confirmePar', 'confirmeLe'])
+        && request.resource.data.confirmePar == request.auth.uid
+        && request.resource.data.confirmeLe == request.time
+        && ((resource.data.statut == 'a_confirmer'
+              && request.resource.data.statut in ['confirmee', 'annulee'])
+            || (resource.data.statut == 'confirmee'
+              && request.resource.data.statut == 'annulee'));
+      allow delete: if false;
+    }
+
     match /{document=**} {
       allow read, write: if false;
     }
