@@ -1,0 +1,52 @@
+﻿# Fichiers d'environnement contenant des clés secrètes
+.env
+.env.local
+
+# Firebase Service Account (NE JAMAIS COMMITTER)
+*-firebase-adminsdk-*.json
+firebase-service-account.json
+firebase-applet-config.json
+
+# Dépendances du projet (très volumineux et inutile sur GitHub)
+/node_modules
+
+# Fichiers de log
+npm-debug.log*
+yarn-debug.log*
+
+# Fichiers système
+.DS_Store
+.continue/
+.idea/
+blobs/
+manifests/
+
+# Fichiers de logs
+/logs/
+*.log
+
+# Dossiers de build et dépendances
+/dist/
+/build/
+/coverage/
+/node_modules/
+
+# Fichiers de test Cypress
+/cypress/videos/
+/cypress/screenshots/
+
+# Fichiers d'environnement local
+.env.local
+.env.*.local
+
+# Fichiers temporaires
+*.tmp
+*.temp
+.nyc_output/
+
+.vercel
+.env*
+dist/
+node_modules
+
+.vercel

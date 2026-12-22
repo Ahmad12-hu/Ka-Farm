@@ -1,0 +1,18 @@
+/* KA Farm - Requêtes média responsive */
+
+@media (max-width: 1024px) {
+  /* Transitions dynamiques du panneau mobile superposé */
+  #sidebar.active {
+    transform: translateX(0);
+  }
+}
+
+/* Espacement de cible tactile sécurisé pour les petits écrans */
+@media (max-width: 640px) {
+  .btn-touch {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}

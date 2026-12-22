@@ -1,0 +1,10 @@
+# Exclude server-side files from Vercel build
+
+server.js
+node_modules/
+.git/
+dist/
+_.log
+.env
+.env.local
+.env._.local
