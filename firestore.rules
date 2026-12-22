@@ -23,14 +23,17 @@ service cloud.firestore {
         && request.auth.token.enterpriseId == familyEnterpriseId();
     }
 
-    function hasAnyRole(...roles) {
+    function hasRole(role) {
       return isAuthenticated()
-        && roles.some(role => request.auth.token.role == role);
+        && request.auth.token.role == role;
     }
 
     function isAdmin() {
-      return isFamilyMember() && hasAnyRole('admin', 'super_admin');
+      return isFamilyMember()
+        && (hasRole('admin') || hasRole('super_admin'));
     }
+
+
 
     // Liste des membres de la famille
     match /membres_famille/{userId} {
@@ -51,7 +54,7 @@ service cloud.firestore {
       // Écriture autorisée aux membres actifs (Admin, Bureau, Terrain)
       allow create, update: if isFamilyMember()
         && isInFamilyEnterprise(enterpriseId)
-        && hasAnyRole('admin', 'super_admin', 'Bureau', 'Terrain');
+        && (hasRole('admin') || hasRole('super_admin') || hasRole('Bureau') || hasRole('Terrain'));
 
       // Suppression réservée à l'Admin
       allow delete: if isAdmin() && isInFamilyEnterprise(enterpriseId);
