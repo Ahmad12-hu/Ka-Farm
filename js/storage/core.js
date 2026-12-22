@@ -237,6 +237,7 @@ export const KAStorage = {
       "ka_farm_products",
       "ka_farm_employee_payments",
       "ka_farm_elevage_health",
+      "ka_farm_ventes",
     ];
     let migrated = false;
     migrationKeys.forEach((key) => {
@@ -515,6 +516,12 @@ export const KAStorage = {
   },
   saveFinances(finances) {
     this.set("ka_farm_finances", finances);
+  },
+  getVentes() {
+    return this.get("ka_farm_ventes", []);
+  },
+  saveVentes(ventes) {
+    this.set("ka_farm_ventes", ventes);
   },
   getFinanceStats() {
     const finances = this.getFinances();

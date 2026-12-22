@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="fr" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ventes & Bons de Livraison - KA Farm</title>
+
+    <!-- Favicon & Branding -->
+    <link rel="icon" type="image/svg+xml" href="/assets/logo.svg" />
+    <link rel="apple-touch-icon" href="/assets/logo.svg" />
+
+    <!-- Tailwind CSS CDN & Lucide Icons -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Custom separated Stylesheets -->
+    <link rel="stylesheet" href="/css/styles.css" />
+    <link rel="stylesheet" href="/css/personal.css" />
+
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              brand: {
+                dark: "#06130B",
+                slate: "#0B2112",
+                green: "#10B981",
+                hover: "#059669",
+              },
+            },
+          },
+        },
+      };
+    </script>
+  </head>
+
+  <body class="bg-slate-50 dark:bg-[#061109] text-slate-800 dark:text-slate-100 min-h-screen transition-colors duration-200">
+    <!-- Mobile Top Header Placeholder -->
+    <div id="mobile-header-placeholder"></div>
+
+    <div class="min-h-screen flex flex-col lg:flex-row">
+      <!-- Sidebar Placeholder -->
+      <div id="sidebar-placeholder"></div>
+
+      <!-- Main Content Stage -->
+      <main class="flex-1 min-w-0 p-4 md:p-8 overflow-y-auto">
+        <div class="w-full space-y-6">
+          <!-- Page Title & Header -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-left">
+            <div class="flex items-start gap-4">
+              <div class="h-16 w-16 bg-white dark:bg-[#0B2112] border-2 border-emerald-500/30 rounded-2xl flex items-center justify-center shadow-lg flex-shrink-0">
+                <svg class="w-10 h-10" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M50 12 C70 12, 82 15, 82 34 C82 52, 70 66, 50 75 C30 66, 18 52, 18 34 C18 15, 30 12, 50 12 Z" stroke="#10b981" stroke-width="2.5" stroke-linejoin="round" fill="none"/>
+                  <path d="M50 15 C67 15, 78 18, 78 34 C78 50, 67 63, 50 71 C33 63, 22 50, 22 34 C22 18, 33 15, 50 15 Z" stroke="#10b981" stroke-width="1" stroke-linejoin="round" fill="none"/>
+                  <path d="M29 29 V46 M29 37 L38 29 M32 39 L39 46" stroke="#10b981" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M44 46 L49 29 L54 46 M46 41 H52" stroke="#10b981" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M59 46 H71" stroke="#10b981" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M65 46 V39" stroke="#10b981" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="space-y-1">
+                <span class="text-[10px] text-emerald-500 font-extrabold uppercase tracking-widest">Espace Personnel</span>
+                <h2 class="text-2xl font-black text-slate-850 dark:text-white flex items-center gap-2">
+                  🚚 Ventes &amp; Bons de Livraison
+                </h2>
+                <p class="text-xs text-slate-500 dark:text-slate-400 font-semibold">
+                  Enregistrez vos ventes maraîchères avec traçabilité complète (marché, intermédiaire, paiement).
+                </p>
+              </div>
+            </div>
+            <button
+              onclick="document.getElementById('vente-form-modal').classList.remove('hidden')"
+              class="px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs rounded-xl shadow-lg transition-all cursor-pointer flex items-center gap-2"
+            >
+              <i data-lucide="plus" class="h-3.5 w-3.5"></i> Nouvelle Vente
+            </button>
+          </div>
+
+          <!-- Stats Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="p-4 bg-white dark:bg-[#0B2112] border border-slate-100 dark:border-[#143E23]/30 rounded-2xl text-left">
+              <p class="text-[9px] font-black text-slate-400 uppercase tracking-wider">Ventes enregistrées</p>
+              <p id="ventes-stat-count" class="text-2xl font-black text-white font-mono">0</p>
+            </div>
+            <div class="p-4 bg-white dark:bg-[#0B2112] border border-slate-100 dark:border-[#143E23]/30 rounded-2xl text-left">
+              <p class="text-[9px] font-black text-emerald-400 uppercase tracking-wider">Chiffre d'affaires total</p>
+              <p id="ventes-stat-ca" class="text-2xl font-black text-emerald-500 font-mono">0 FCFA</p>
+            </div>
+            <div class="p-4 bg-white dark:bg-[#0B2112] border border-slate-100 dark:border-[#143E23]/30 rounded-2xl text-left">
+              <p class="text-[9px] font-black text-rose-400 uppercase tracking-wider">Reste à encaisser</p>
+              <p id="ventes-stat-du" class="text-2xl font-black text-rose-500 font-mono">0 FCFA</p>
+            </div>
+          </div>
+
+          <!-- Ventes List -->
+          <div class="bg-white dark:bg-[#0B2112] border-2 border-slate-200 dark:border-[#143E23]/40 rounded-3xl overflow-hidden shadow-xl">
+            <div class="bg-gradient-to-r from-emerald-600 to-emerald-700 dark:from-emerald-700 dark:to-emerald-800 px-6 py-4 border-b border-emerald-500/30">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="text-sm font-black text-white uppercase tracking-wider flex items-center gap-2">
+                    <i data-lucide="receipt" class="h-4 w-4"></i> Journal des Ventes
+                  </h3>
+                  <p class="text-[10px] text-emerald-100 font-semibold mt-0.5">KA Farm - Zone Maraîchère, Sénégal</p>
+                </div>
+                <div class="text-right">
+                  <p class="text-[9px] text-emerald-200 font-bold uppercase">Référence</p>
+                  <p class="text-xs font-black text-white font-mono" id="ventes-reference">F-2026</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-6 space-y-3" id="ventes-container">
+              <!-- Dynamically populated via renderVentesTable() -->
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Vente Form Modal -->
+    <div id="vente-form-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 hidden animate-fadeIn">
+      <div class="w-full max-w-md bg-white dark:bg-[#0B2112] border border-slate-200 dark:border-[#143E23]/60 rounded-3xl p-6 text-left shadow-2xl space-y-4">
+        <div class="flex justify-between items-center">
+          <h3 class="text-sm font-black text-slate-800 dark:text-white uppercase tracking-wider flex items-center gap-2">
+            <i data-lucide="plus-circle" class="h-4 w-4 text-emerald-500"></i> Noter une Vente de Récolte
+          </h3>
+          <button onclick="document.getElementById('vente-form-modal').classList.add('hidden')" class="text-slate-400 hover:text-slate-200 cursor-pointer">
+            <i data-lucide="x" class="h-5 w-5"></i>
+          </button>
+        </div>
+
+        <form id="form-vente" class="space-y-4 text-xs font-semibold">
+          <input type="hidden" id="form-vente-id" />
+
+          <div class="space-y-1">
+            <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Culture vendue</label>
+            <input type="text" id="form-vente-crop" required placeholder="Ex: Tomate Mongal F1" class="w-full bg-slate-50 dark:bg-[#0D2615] border border-slate-200 dark:border-[#1A4525] rounded-xl px-4 py-2.5 text-slate-800 dark:text-slate-200 outline-none" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Destination marché</label>
+              <select id="form-vente-market" class="w-full bg-slate-50 dark:bg-[#0D2615] border border-slate-200 dark:border-[#1A4525] rounded-xl px-4 py-2.5 text-slate-800 dark:text-slate-200 outline-none">
+                <option value="Sandika">Sandika (Dakar)</option>
+                <option value="Mbour">Mbour</option>
+                <option value="Kaolack">Kaolack</option>
+                <option value="Thiès">Thiès</option>
+                <option value="Saint-Louis">Saint-Louis</option>
+                <option value="Camp">Vente directe au champ</option>
+                <option value="Autre">Autre</option>
+              </select>
+            </div>
+            <div class="space-y-1">
+              <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Quantité (kg)</label>
+              <input type="number" id="form-vente-quantity" required placeholder="Ex: 100" class="w-full bg-slate-50 dark:bg-[#0D2615] border border-slate-200 dark:border-[#1A4525] rounded-xl px-4 py-2.5 text-slate-800 dark:text-slate-200 outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Prix unitaire (FCFA/kg)</label>
+              <input type="number" id="form-vente-price" required placeholder="Ex: 500" class="w-full bg-slate-50 dark:bg-[#0D2615] border border-slate-200 dark:border-[#1A4525] rounded-xl px-4 py-2.5 text-slate-800 dark:text-slate-200 outline-none" />
+            </div>
+            <div class="space-y-1">
+              <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Date de vente</label>
+              <input type="date" id="form-vente-date" required class="w-full bg-slate-50 dark:bg-[#0D2615] border border-slate-200 dark:border-[#1A4525] rounded-xl px-4 py-2.5 text-slate-800 dark:text-slate-200 outline-none" />
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Intermédiaire (Bana-Bana)</label>
+            <input type="text" id="form-vente-intermediary" placeholder="Ex: Bana-Bana Amadou (optionnel)" class="w-full bg-slate-50 dark:bg-[#0D2615] border border-slate-200 dark:border-[#1A4525] rounded-xl px-4 py-2.5 text-slate-800 dark:text-slate-200 outline-none" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1">
+              <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Téléphone intermédiaire</label>
+              <input type="text" id="form-vente-phone" placeholder="+221 77 xxx xxxx" class="w-full bg-slate-50 dark:bg-[#0D2615] border border-slate-200 dark:border-[#1A4525] rounded-xl px-4 py-2.5 text-slate-800 dark:text-slate-200 outline-none" />
+            </div>
+            <div class="space-y-1">
+              <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Statut paiement</label>
+              <select id="form-vente-status" class="w-full bg-slate-50 dark:bg-[#0D2615] border border-slate-200 dark:border-[#1A4525] rounded-xl px-4 py-2.5 text-slate-800 dark:text-slate-200 outline-none">
+                <option value="Non payé">Non payé</option>
+                <option value="Partiel">Partiel</option>
+                <option value="Payé">Payé</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="space-y-1">
+            <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Acompte versé (FCFA)</label>
+            <input type="number" id="form-vente-deposit" placeholder="0" class="w-full bg-slate-50 dark:bg-[#0D2615] border border-slate-200 dark:border-[#1A4525] rounded-xl px-4 py-2.5 text-slate-800 dark:text-slate-200 outline-none" />
+          </div>
+
+          <div class="bg-slate-50 dark:bg-[#0D2615]/50 p-3 rounded-xl border border-slate-100 dark:border-[#1A4525]/30">
+            <p class="text-[9px] font-black text-slate-400 uppercase tracking-wider mb-1">Total calculé (FCFA)</p>
+            <p id="ventes-total-display" class="text-lg font-black text-emerald-600 dark:text-emerald-400 font-mono">0</p>
+          </div>
+
+          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-black py-3 rounded-xl transition-all cursor-pointer shadow-lg shadow-emerald-950/20 text-xs">
+            Enregistrer la vente maraîchère
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Confirmation Delete Modal -->
+    <div id="vente-delete-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 hidden">
+      <div class="bg-white dark:bg-[#0B2112] border border-slate-200 dark:border-[#143E23]/60 rounded-3xl p-6 text-left shadow-2xl max-w-sm">
+        <h3 class="text-sm font-black text-slate-800 dark:text-white uppercase tracking-wider mb-3">Confirmer la suppression</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Cette vente va être définitivement supprimée.</p>
+        <div class="flex justify-end gap-2">
+          <button onclick="document.getElementById('vente-delete-modal').classList.add('hidden')" class="px-4 py-2 text-slate-500 hover:text-slate-700 dark:hover:text-slate-200 rounded-xl text-xs font-bold transition-colors">Annuler</button>
+          <button id="confirm-vente-delete" class="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-bold transition-colors">Supprimer</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shared App & Personal Module Entry Points -->
+    <script type="module" src="/js/router.js"></script>
+    <script type="module" src="/js/app.js"></script>
+    <script type="module" src="/js/modules/ventes.js"></script>
+
+    <script>
+      // Initialize date to today
+      document.addEventListener("DOMContentLoaded", () => {
+        document.getElementById("form-vente-date").value = new Date().toISOString().split("T")[0];
+
+        // Live total calculation
+        const qtyInput = document.getElementById("form-vente-quantity");
+        const priceInput = document.getElementById("form-vente-price");
+        const totalDisplay = document.getElementById("ventes-total-display");
+        const updateTotal = () => {
+          const qty = parseFloat(qtyInput.value) || 0;
+          const price = parseFloat(priceInput.value) || 0;
+          totalDisplay.textContent = (qty * price).toLocaleString("fr-FR");
+        };
+        qtyInput.addEventListener("input", updateTotal);
+        priceInput.addEventListener("input", updateTotal);
+      });
+
+      // Global render functions called by VentesModule.render()
+      window.renderVentesTable = () => {
+        const container = document.getElementById("ventes-container");
+        const ventes = window.getVentes ? window.getVentes() : [];
+
+        if (ventes.length === 0) {
+          container.innerHTML = `
+            <div class="text-center py-10 text-slate-500">
+              <p class="text-xs font-bold">Aucune vente enregistrée.</p>
+              <p class="text-[10px] text-slate-400 mt-1">Commencez par ajouter votre première vente.</p>
+            </div>
+          `;
+          return;
+        }
+
+        const statusColors = {
+          "Non payé": "bg-rose-500/10 text-rose-400 border-rose-500/20",
+          Partiel: "bg-amber-500/10 text-amber-400 border-amber-500/20",
+          Payé: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
+        };
+
+        container.innerHTML = ventes
+          .map((v) => {
+            const badge = statusColors[v.payment_status] || statusColors["Non payé"];
+            const total = v.total_amount_fcfa || 0;
+            const deposit = v.deposit_fcfa || 0;
+            const balance = v.balance_fcfa || 0;
+            return `
+              <div class="p-3 bg-white dark:bg-[#0B2112]/40 border border-slate-100 dark:border-[#143E23]/20 rounded-xl flex justify-between items-center text-left">
+                <div class="min-w-0 flex-1">
+                  <p class="text-xs font-black text-slate-800 dark:text-slate-100 truncate">${v.crop_name}</p>
+                  <p class="text-[9px] text-slate-400 font-extrabold mt-0.5">${v.market_destination} • ${v.sale_date}</p>
+                  <p class="text-[9px] text-slate-500 font-extrabold mt-0.5">${v.intermediary_name || "Vente directe"}</p>
+                </div>
+                <div class="text-right">
+                  <div class="flex items-center gap-1 mb-1">
+                    <span class="text-xs font-black text-emerald-600 dark:text-emerald-400 font-mono">+${total.toLocaleString("fr-FR")} F</span>
+                    ${balance > 0 ? `<span class="text-[9px] font-black text-rose-500 font-mono">• ${balance.toLocaleString("fr-FR")} F dû</span>` : ""}
+                  </div>
+                  <span class="text-[9px] px-1.5 py-0.2 rounded border font-bold ${badge}">${v.payment_status}</span>
+                </div>
+                <div class="flex items-center gap-1 ml-2">
+                  <button onclick="window.editVenteFromRow('${v.id}')" class="text-emerald-500 hover:text-emerald-400 p-1.5 bg-emerald-500/10 rounded-lg transition-colors cursor-pointer" title="Modifier">
+                    <i data-lucide="edit-2" class="h-3 w-3"></i>
+                  </button>
+                  <button onclick="window.deleteVenteFromRow('${v.id}')" class="text-rose-500 hover:text-rose-400 p-1.5 bg-rose-500/10 rounded-lg transition-colors cursor-pointer" title="Supprimer">
+                    <i data-lucide="trash-2" class="h-3 w-3"></i>
+                  </button>
+                  <button onclick="window.shareVenteWhatsApp('${v.id}')" class="text-emerald-500 hover:text-emerald-400 p-1.5 bg-emerald-500/10 rounded-lg transition-colors cursor-pointer" title="Partager le bon de livraison sur WhatsApp">
+                    <i data-lucide="message-circle" class="h-3 w-3"></i>
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        if (window.lucide) window.lucide.createIcons();
+      };
+
+      window.renderVentesStats = () => {
+        const stats = window.getVentesStats ? window.getVentesStats() : { count: 0, totalCa: 0, totalEncaissé: 0, totalDû: 0 };
+        const elCount = document.getElementById("ventes-stat-count");
+        const elCa = document.getElementById("ventes-stat-ca");
+        const elDu = document.getElementById("ventes-stat-du");
+        if (elCount) elCount.textContent = stats.count;
+        if (elCa) elCa.textContent = stats.totalCa.toLocaleString("fr-FR") + " FCFA";
+        if (elDu) elDu.textContent = stats.totalDû.toLocaleString("fr-FR") + " FCFA";
+      };
+
+      // Edit a vente from row
+      window.editVenteFromRow = (id) => {
+        const vente = window.getVenteById ? window.getVenteById(id) : null;
+        if (!vente) return;
+        document.getElementById("form-vente-id").value = vente.id;
+        document.getElementById("form-vente-crop").value = vente.crop_name;
+        document.getElementById("form-vente-market").value = vente.market_destination;
+        document.getElementById("form-vente-quantity").value = vente.quantity_kg;
+        document.getElementById("form-vente-price").value = vente.unit_price_fcfa;
+        document.getElementById("form-vente-date").value = vente.sale_date;
+        document.getElementById("form-vente-intermediary").value = vente.intermediary_name;
+        document.getElementById("form-vente-phone").value = vente.intermediary_phone;
+        document.getElementById("form-vente-status").value = vente.payment_status;
+        document.getElementById("form-vente-deposit").value = vente.deposit_fcfa;
+        document.getElementById("vente-form-modal").classList.remove("hidden");
+      };
+
+      // Delete a vente from row
+      window.deleteVenteFromRow = (id) => {
+        const modal = document.getElementById("vente-delete-modal");
+        const confirmBtn = document.getElementById("confirm-vente-delete");
+        modal.classList.remove("hidden");
+        confirmBtn.onclick = () => {
+          if (window.deleteVente) window.deleteVente(id);
+          modal.classList.add("hidden");
+          confirmBtn.onclick = null;
+        };
+      };
+
+      // WhatsApp export for Bana-Bana receipt
+      window.shareVenteWhatsApp = (id) => {
+        const vente = window.getVenteById ? window.getVenteById(id) : null;
+        if (!vente) return;
+        const text =
+          "*🚚 BON DE LIVRAISON & REÇU - BANA-BANA*%0A" +
+          "----------------------------------------%0A" +
+          "*Réf :* " + vente.id + "%0A" +
+          "*Date :* " + vente.sale_date + "%0A" +
+          "*Culture :* " + vente.crop_name + "%0A" +
+          "*Marché :* " + vente.market_destination + "%0A" +
+          "*Quantité :* " + vente.quantity_kg + " kg%0A" +
+          "*Prix unitaire :* " + vente.unit_price_fcfa.toLocaleString("fr-FR") + " FCFA/kg%0A" +
+          "*Total :* " + vente.total_amount_fcfa.toLocaleString("fr-FR") + " FCFA%0A" +
+          "*Acompte :* " + vente.deposit_fcfa.toLocaleString("fr-FR") + " FCFA%0A" +
+          "*Reste dû :* " + vente.balance_fcfa.toLocaleString("fr-FR") + " FCFA%0A" +
+          "*Statut :* " + vente.payment_status + "%0A" +
+          "----------------------------------------%0A" +
+          "*KA Farm - Zone Maraîchère, Sénégal*%0A" +
+          "_Merci pour votre collaboration horticole !_";
+        const url = "https://api.whatsapp.com/send?text=" + text;
+        window.open(url, "_blank");
+      };
+
+      // Initialize module
+      document.addEventListener("DOMContentLoaded", () => {
+        if (window.VentesModule) window.VentesModule.init();
+        window.renderVentesTable();
+        window.renderVentesStats();
+      });
+
+      // Re-render on data update
+      document.addEventListener("ka_data_updated", (e) => {
+        if (e.detail && e.detail.key === "ka_farm_ventes") {
+          window.renderVentesTable();
+          window.renderVentesStats();
+        }
+      });
+    </script>
+  </body>
+</html>
